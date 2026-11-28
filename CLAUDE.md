@@ -3,7 +3,7 @@
 ## アプリを直したら、サイトと配るファイルをいっしょに直す(本人の指示、2026-11-28)
 
 - サイト(GitHub Pages、`main`)のアプリのページと、配るファイル(`downloads/`)は、いつも同じ版にそろえる。
-- 配るファイルがあるアプリ(`downloads/<app>.zip` があるもの。いまは noisedrum・chorusglitch・dubsiren と、その英語版 noisedrum-en・chorusglitch-en・dubsiren-en)を直したら:
+- 配るファイルがあるアプリ(`downloads/<app>.zip` があるもの。いまは noisedrum・chorusglitch・dubsiren・spaceship と、英語版 noisedrum-en・chorusglitch-en・dubsiren-en。spaceship の英語版はまだ無い)を直したら:
   1. `apps/<app>/` を直す。画面や操作が変わったら `apps/<app>/MANUAL.md` も直す。
   2. `python3 tools/release.py <app>` を動かす(マニュアルPDF → zip → `downloads/` にコピー)。
   3. `apps/` と `downloads/` を同じ commit に入れて、`main` に入れる。
