@@ -83,6 +83,8 @@ def bundle(app):
     h = re.sub(r'(<img[^>]*\ssrc=["\'])([^"\']+)(["\'])',
                lambda m: m.group(1) + (data_uri(local(adir, m.group(2))) if local(adir, m.group(2)) else m.group(2)) + m.group(3), h)
 
+    # サイトだけに出すもの(ダウンロードのリンクなど)は、data-siteonly を付けておく。配る形では、その要素ごと外す
+    h = re.sub(r'<(\w+)[^>]*\sdata-siteonly[^>]*>.*?</\1>\s*', '', h, flags=re.S)
     # サイトの中のページへのリンク(一覧・トップなど)は、配る形では行き先がないので外す
     h = re.sub(r'<a[^>]*href=["\']\.\./\.\./[^"\']*["\'][^>]*>.*?</a>', '', h, flags=re.S)
     left = sorted(set(r for r in re.findall(r'(?:src|href)=["\']([^"\']+)["\']', h) if local(adir, r)))

@@ -15,6 +15,12 @@ kimpilla-site のアプリを、配る形にする(2026-11-26)。方針は ai-me
 
 `dist/` は git に入れない(作り直せるので)。
 
+## サイトのダウンロードに置く(2026-11-28)
+
+`python3 tools/release.py <app>` で、上の 2・3 をまとめて動かし、`downloads/<app>.zip` と `downloads/<app>_manual.pdf` に置く。
+サイトのアプリのページ(と apps.html)から、ここへリンクしている。アプリを直したら、必ず release.py も動かして、いっしょに commit する(CLAUDE.md)。
+アプリのページのダウンロードのリンクには `data-siteonly` を付ける。配る形では bundle.py がその要素ごと外す。
+
 ## 警告が出たら
 
 - `fetch(...)で外のファイルを読んでいる`(aiueo・reggaeup・voicechanger): 音のファイルを別に読んでいる。1枚にするには、音をJSに埋め込む(hcbeat と同じ形)。
