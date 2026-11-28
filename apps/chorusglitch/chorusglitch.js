@@ -101,10 +101,15 @@
   }
 
   // ---- 音の経路を組む(AudioContext でも OfflineAudioContext でも同じ) ----
-  function build(c, dest, t0, mt0) {
+  function build(c, dest, t0, mt0, out) {   // out(書き出しのとき): { srcLen: 元の音を鳴らす秒数, once: 元の音をくり返さない, total: 書き出す秒数 }
     if (mt0 === undefined) mt0 = performance.now() / 1000;
-    const src = c.createBufferSource(); src.buffer = makeSource(c); src.loop = true;
+    const src = c.createBufferSource(); src.buffer = makeSource(c); src.loop = !(out && out.once);
     let node = src;
+    if (out) {                                                  // 書き出し: 元の音の終わりを10ミリ秒でフェードアウト(プツッとならないように)
+      const g = c.createGain(), te = t0 + out.srcLen;
+      g.gain.setValueAtTime(1, Math.max(t0, te - 0.01)); g.gain.linearRampToValueAtTime(0, te);
+      src.connect(g); node = g;
+    }
     const n = Math.round(p.stages);
     const keep = [], st = [], nWaves = extra.length;
     for (let s = 0; s < n; s++) {
@@ -157,8 +162,9 @@
     lim.threshold.value = -6; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
     node.connect(vol); vol.connect(lim); lim.connect(dest);
     src.start(t0);
+    if (out) src.stop(t0 + out.srcLen);                        // 書き出し: 元の音はここで止め、そのあとは響きだけが残る
     if (c instanceof OfflineAudioContext && p.macroAuto >= 0.02) {      // 書き出しでは、自動の往復を、0.02秒ごとの値として書き込む
-      for (let t = 0; t < 10; t += 0.02) {
+      for (let t = 0; t < (out ? out.total : 10); t += 0.02) {
         const m = macroVal(mt0 + t);
         st.forEach((o, s) => {
           const S = stageSet(s, m);
@@ -225,13 +231,34 @@
     rebuildTimer = setTimeout(play, 80);
   }
 
+  // 書き出し(2026-11-28): 長さは「自動・5・10・30秒」から選ぶ。選んだ長さだけ元の音を鳴らし、そのあと響き(フィードバック・ディレイ)が消えるまで書き出す。
+  // 響きは、−80dBより小さくなるまで(最大20秒)書き出す(コンプのメイクアップで響きが持ち上がるので、計算で見積もらず、書き出した音で測る)。
+  // 自動: 自分の音のファイルなら、そのファイル1回分(くり返さない)。それ以外は10秒
+  const TAIL = 20;                     // 元の音を止めたあと、響きを待つ最大の秒数
   async function save() {
-    const rate = 44100, oc = new OfflineAudioContext(2, rate * 10, rate);
+    const sel = $('saveLen').value, isFile = source === 'file' && fileBuf;
+    const once = sel === 'auto' && !!isFile;
+    const srcLen = sel === 'auto' ? (isFile ? fileBuf.duration : 10) : +sel;
+    const total = srcLen + TAIL;
+    const rate = 44100, oc = new OfflineAudioContext(2, Math.ceil(rate * total), rate);
     $('status').textContent = '書き出し中…';
-    build(oc, oc.destination, 0, 0);
-    const buf = await oc.startRendering();
-    $('status').textContent = '書き出しました(' + Math.round(p.stages) + '段、10秒)';
+    build(oc, oc.destination, 0, 0, { srcLen, once, total });
+    const r = trimTail(await oc.startRendering(), Math.floor(srcLen * rate)), buf = r.buf;
+    const secs = (buf.length / rate).toFixed(1);
+    $('status').textContent = '書き出しました(' + Math.round(p.stages) + '段、' + secs + '秒)' + (r.cut ? '。響きが' + TAIL + '秒で消えきらなかったので、最後の1秒をフェードアウトした' : '');
     saveBlob(audioBufferToWav(buf), 'chorus' + Math.round(p.stages) + '_' + new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '') + '.wav', $('status'));
+  }
+  // 響きが消えたあとの無音(−80dBより小さい)を切り落とし、最後の20ミリ秒をフェードアウトする(元の音を鳴らしている間は切らない)。
+  // 最後まで−80dBより小さくならなかったときは(フィードバックが大きいなど)、最後の1秒をフェードアウトする
+  function trimTail(buf, minLen) {
+    const rate = buf.sampleRate, chs = [...Array(buf.numberOfChannels)].map((_, i) => buf.getChannelData(i)), th = Math.pow(10, -80 / 20);
+    let last = minLen;
+    for (const d of chs) for (let i = d.length - 1; i > last; i--) if (Math.abs(d[i]) > th) { last = i; break; }
+    const cut = last + Math.round(rate * 0.05) >= buf.length;
+    const len = Math.min(buf.length, last + Math.round(rate * 0.05)), fade = Math.min(len, Math.round(rate * (cut ? 1 : 0.02)));
+    const outB = new AudioBuffer({ length: len, numberOfChannels: chs.length, sampleRate: rate });
+    chs.forEach((d, ci) => { const o = d.slice(0, len); for (let i = 0; i < fade; i++) o[len - 1 - i] *= i / fade; outB.copyToChannel(o, ci); });
+    return { buf: outB, cut };
   }
 
   function scope() {
