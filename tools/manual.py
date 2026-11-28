@@ -29,7 +29,10 @@ h2 { font-size: 13pt; margin: 7mm 0 2mm; border-left: 4px solid #1a1a1a; padding
 h3 { font-size: 11pt; margin: 5mm 0 1mm; break-after: avoid; }
 p, li { margin: 1mm 0; }
 code { font-family: Menlo, Consolas, monospace; background: #eee; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
-table { border-collapse: collapse; margin: 2mm 0; width: 100%; break-inside: avoid; }
+table { border-collapse: collapse; margin: 2mm 0; width: 100%; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+th:first-child, td:first-child { width: 24%; }
 td, th { border: 1px solid #999; padding: 1.5mm 2mm; vertical-align: top; text-align: left; }
 th { background: #eee; }
 img { max-width: 100%; border: 1px solid #ccc; margin: 2mm 0; break-inside: avoid; }
