@@ -18,6 +18,7 @@
   .dock button.pad { font-weight: bold; }
   .dock canvas.wave { height: 72px; margin: 2px 0 0; }
   .dock #savenote:empty { display: none; }
+  .warn { font-weight: bold; }
 </style>
 </head>
 <body>
@@ -27,17 +28,19 @@
 </header>
 <main>
 <h1>ノイズドラム</h1>
-<p class="small" data-siteonly>ダウンロード: <a href="../../downloads/noisedrum.zip" download>アプリ一式(zip。ネットなしで動く版と操作マニュアル)</a> / <a href="../../downloads/noisedrum_manual.pdf">操作マニュアル(PDF)</a></p>
-<p>ザーッというホワイトノイズだけから、つまみでドラムの音を作る。最初は素のノイズ。「ホールド」を0にして「ディケイ」を短くすると、もう打楽器っぽくなる。キックも、ノイズの低いところをEQで持ち上げて作る。気に入った音はWAVで保存して、素材にできる。</p>
-<p class="small">スペースキーでも鳴らせる。Escキーで止まる。音が大きいので、最初は音量を下げてから。</p>
+<p>ホワイトノイズだけを素材に、ドラムの音を作る。</p>
+<p class="warn">⚠ 音が大きいので、最初は端末の音量を下げる。</p>
+<p class="small" data-siteonly>ダウンロード: <a href="../../downloads/noisedrum.zip" download>アプリ一式(zip。ネットなしで動く版と操作マニュアル)</a> / <a href="../../downloads/noisedrum_manual.pdf">操作マニュアル(PDF)</a> ・ <a href="../noisedrum-en/index.html">English version</a></p>
 
 <div class="dock">
-<p><button class="pad" id="hit">▶ 鳴らす</button><button id="stop">■ 止める</button><button id="save">WAVを保存</button></p>
+<p><button class="pad" id="hit">▶ 鳴らす</button><button id="stop">■ 止める</button><button id="save">WAVで保存</button></p>
+<p class="small">スペースキーで鳴らす。Escキーで止める。鳴らした音は、画面収録や録音で録る。</p>
 <canvas class="wave" id="wave"></canvas>
 <p class="small" id="savenote"></p>
 </div>
 
-<h2>ひな形(ここから崩していく)</h2>
+<h2>ひな形</h2>
+<p class="small">クラップ・スネア・ハイハット・キックから選び、下のつまみで崩していく。</p>
 <p id="presets"></p>
 
 <h2>つまみ</h2>

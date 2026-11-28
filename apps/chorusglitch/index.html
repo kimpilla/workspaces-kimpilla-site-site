@@ -32,6 +32,7 @@
   .waverow { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
   .wavehead { display: flex; justify-content: space-between; align-items: center; }
   .wavehead button { padding: 2px 10px; }
+  .warn { font-weight: bold; }
   @media (max-width: 700px) { .ctl { grid-template-columns: 1fr; } .ctlmain { padding-bottom: 60px; } .ctl .lfowrap { order: -1; top: 0; padding: 6px 0 4px; } canvas#lfo { height: 110px; } .ctl .lfowrap .small { display: none; } .tp { margin-bottom: 4px; } }
 </style>
 <script src="../../audio-unlock.js?v=7"></script>
@@ -43,15 +44,17 @@
 </header>
 <main>
 <h1>コーラス重ね</h1>
-<p class="small" data-siteonly>ダウンロード: <a href="../../downloads/chorusglitch.zip" download>アプリ一式(zip。ネットなしで動く版と操作マニュアル)</a> / <a href="../../downloads/chorusglitch_manual.pdf">操作マニュアル(PDF)</a></p>
-<p>コーラス(音を少しだけ遅らせて、その遅れをゆらゆら揺らし、元の音と混ぜるエフェクト)を、何十段も直列につないでいく。どこまで重ねたら、音が崩れてグリッチノイズのようになるかを試す。</p>
-<p class="small">音が大きくなることがあるので、最初は音量を下げてから。</p>
+<p>コーラスを1〜64段まで直列につなぎ、どこまで重ねたら音が崩れてグリッチノイズになるかを試す。</p>
+<p class="warn">⚠ 段数やフィードバックを上げると、音が急に大きくなることがある。最初は端末の音量を下げる。</p>
+<p class="small" data-siteonly>ダウンロード: <a href="../../downloads/chorusglitch.zip" download>アプリ一式(zip。ネットなしで動く版と操作マニュアル)</a> / <a href="../../downloads/chorusglitch_manual.pdf">操作マニュアル(PDF)</a> ・ <a href="../chorusglitch-en/index.html">English version</a></p>
 
 <p><button id="play">再生</button><button id="stop">止める</button><button id="save">WAVで保存</button> <label class="small">長さ <select id="saveLen"><option value="auto">自動</option><option value="5">5秒</option><option value="10">10秒</option><option value="30">30秒</option></select></label></p>
+<p class="small">鳴らした音は、画面収録や録音で録る。</p>
 <canvas class="wave" id="scope"></canvas>
 <p class="small" id="status"></p>
 
 <h2>元の音</h2>
+<p class="small">内蔵の音か、自分の音のファイルを選ぶ。</p>
 <p class="choices" id="sources"></p>
 <p class="small"><label>ほかの音: <select id="otherSrc"><option value="">選ぶ…</option></select></label></p>
 <p id="filerow" hidden><input type="file" id="file" accept="audio/*"></p>

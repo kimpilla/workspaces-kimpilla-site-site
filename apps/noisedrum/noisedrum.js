@@ -3,6 +3,10 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  // 言語: <html lang="en"> のページ(英語版)では英語の文字を出す(2026-11-28)。ひな形の名前(PRESETS のキー)は中では日本語のまま、表示だけ PNAME で変える
+  const EN = document.documentElement.lang === 'en', T = (ja, en) => EN ? en : ja;
+  const MS = T('ミリ秒', ' ms'), SEC = T('秒', ' s');
+  const PNAME = { 'ザーッ(素のノイズ)': T('ザーッ(素のノイズ)', 'Raw noise'), 'クラップ': T('クラップ', 'Clap'), 'スネア': T('スネア', 'Snare'), 'ハイハット': T('ハイハット', 'Hi-hat'), 'キック': T('キック', 'Kick') };
 
   // ひな形の音量は、どれも同じくらいの大きさに聞こえるようにそろえた(短い区間の音の強さで約-20dB。ハイハットは少し小さめ。2026-11-26、本人「全体のバランスが悪い」)
   // ひな形の作り方(どれも、素のノイズ・ホールド0・アタック1ミリ秒から始める):
@@ -26,27 +30,27 @@
   // 最初は、加工していない素のホワイトノイズ(ザーッ)から始める
   const p = Object.assign({}, PRESETS['ザーッ(素のノイズ)']);
   const KNOBS = [
-    ['volume', '音量', 0, 4, (v) => Math.round(v * 100) + '%'],
-    ['attack', 'アタック(立ち上がり)', 0.001, 0.1, (v) => (v * 1000).toFixed(0) + 'ミリ秒', true],
-    ['hold', 'ホールド(ザーッと鳴り続ける長さ)', 0, 3, (v) => v.toFixed(2) + '秒'],
-    ['decay', 'ディケイ(消えるまで)', 0.01, 2, (v) => v.toFixed(2) + '秒', true],
-    ['claps', 'リトリガー(連打の回数)', 1, 6, (v) => Math.round(v) + '回'],
-    ['cutoff', 'カットオフ(高さ)', 40, 20000, (v) => Math.round(v) + 'Hz', true],
-    ['q', 'レゾナンス(クセ)', 0.1, 20, (v) => v.toFixed(1), true],
-    ['sweep', 'スイープ(開く量)', 0, 4, (v) => v.toFixed(1) + 'オクターブ'],
-    ['drive', '歪み', 0, 1, (v) => Math.round(v * 100) + '%'],
-    ['eq1Hz', '山1の高さ', 30, 16000, (v) => Math.round(v) + 'Hz', true],
-    ['eq1Gain', '山1の量', -24, 24, (v) => (v > 0 ? '+' : '') + v.toFixed(1) + 'dB'],
-    ['eq1Q', '山1の幅(小さいほど、なだらか)', 0.3, 10, (v) => 'Q ' + v.toFixed(1), true],
-    ['eq2Hz', '山2の高さ', 30, 16000, (v) => Math.round(v) + 'Hz', true],
-    ['eq2Gain', '山2の量', -24, 24, (v) => (v > 0 ? '+' : '') + v.toFixed(1) + 'dB'],
-    ['eq2Q', '山2の幅(小さいほど、なだらか)', 0.3, 10, (v) => 'Q ' + v.toFixed(1), true],
-    ['comp', 'コンプのかかり方', 0, 1, (v) => Math.round(v * 100) + '%'],
-    ['compAtk', 'コンプのアタック', 0.001, 0.05, (v) => (v * 1000).toFixed(1) + 'ミリ秒', true],
-    ['sine', 'サイン波の量', 0, 1, (v) => Math.round(v * 100) + '%'],
-    ['sineHz', 'サイン波の高さ', 30, 800, (v) => Math.round(v) + 'Hz', true],
-    ['sineDrop', 'サイン波の落ち幅(鳴った瞬間の高さ ÷ 最後の高さ)', 1, 12, (v) => '×' + v.toFixed(1)],
-    ['sineDecay', 'サイン波のディケイ(消えるまで)', 0.02, 2, (v) => v.toFixed(2) + '秒', true],
+    ['volume', T('音量', 'Volume'), 0, 4, (v) => Math.round(v * 100) + '%'],
+    ['attack', T('アタック(立ち上がり)', 'Attack'), 0.001, 0.1, (v) => (v * 1000).toFixed(0) + MS, true],
+    ['hold', T('ホールド(ザーッと鳴り続ける長さ)', 'Hold'), 0, 3, (v) => v.toFixed(2) + SEC],
+    ['decay', T('ディケイ(消えるまで)', 'Decay'), 0.01, 2, (v) => v.toFixed(2) + SEC, true],
+    ['claps', T('リトリガー(連打の回数)', 'Retrigger (hits)'), 1, 6, (v) => Math.round(v) + T('回', '×')],
+    ['cutoff', T('カットオフ(高さ)', 'Cutoff'), 40, 20000, (v) => Math.round(v) + 'Hz', true],
+    ['q', T('レゾナンス(クセ)', 'Resonance'), 0.1, 20, (v) => v.toFixed(1), true],
+    ['sweep', T('スイープ(開く量)', 'Sweep'), 0, 4, (v) => v.toFixed(1) + T('オクターブ', ' oct')],
+    ['drive', T('歪み', 'Drive'), 0, 1, (v) => Math.round(v * 100) + '%'],
+    ['eq1Hz', T('山1の高さ', 'Band 1 freq'), 30, 16000, (v) => Math.round(v) + 'Hz', true],
+    ['eq1Gain', T('山1の量', 'Band 1 gain'), -24, 24, (v) => (v > 0 ? '+' : '') + v.toFixed(1) + 'dB'],
+    ['eq1Q', T('山1の幅(小さいほど、なだらか)', 'Band 1 Q (lower = wider)'), 0.3, 10, (v) => 'Q ' + v.toFixed(1), true],
+    ['eq2Hz', T('山2の高さ', 'Band 2 freq'), 30, 16000, (v) => Math.round(v) + 'Hz', true],
+    ['eq2Gain', T('山2の量', 'Band 2 gain'), -24, 24, (v) => (v > 0 ? '+' : '') + v.toFixed(1) + 'dB'],
+    ['eq2Q', T('山2の幅(小さいほど、なだらか)', 'Band 2 Q (lower = wider)'), 0.3, 10, (v) => 'Q ' + v.toFixed(1), true],
+    ['comp', T('コンプのかかり方', 'Compressor amount'), 0, 1, (v) => Math.round(v * 100) + '%'],
+    ['compAtk', T('コンプのアタック', 'Compressor attack'), 0.001, 0.05, (v) => (v * 1000).toFixed(1) + MS, true],
+    ['sine', T('サイン波の量', 'Sine level'), 0, 1, (v) => Math.round(v * 100) + '%'],
+    ['sineHz', T('サイン波の高さ', 'Sine pitch'), 30, 800, (v) => Math.round(v) + 'Hz', true],
+    ['sineDrop', T('サイン波の落ち幅(鳴った瞬間の高さ ÷ 最後の高さ)', 'Sine drop (start pitch ÷ end pitch)'), 1, 12, (v) => '×' + v.toFixed(1)],
+    ['sineDecay', T('サイン波のディケイ(消えるまで)', 'Sine decay'), 0.02, 2, (v) => v.toFixed(2) + SEC, true],
   ];
 
   let ctx = null, noiseBuf = null, analyser = null;
@@ -131,16 +135,16 @@
   function txtOut() {
     const q = {}; for (const [key] of KNOBS) q[key] = +(+p[key]).toPrecision(6); q.ftype = p.ftype;
     $('txtBox').value = JSON.stringify({ v: 1, app: 'noisedrum', p: q });
-    $('txtNote').textContent = '書き出した。';
+    $('txtNote').textContent = T('書き出した。', 'Exported.');
   }
   function txtIn() {
-    let d; try { d = JSON.parse($('txtBox').value.trim()); } catch (e) { $('txtNote').textContent = '読み込めなかった(文字が途中で切れていないか確かめて)。'; return; }
+    let d; try { d = JSON.parse($('txtBox').value.trim()); } catch (e) { $('txtNote').textContent = T('読み込めなかった(文字が途中で切れていないか確かめて)。', 'Could not load (check the text is not cut off).'); return; }
     const src = d && d.p ? d.p : d;
     let n = 0;
     for (const [key, , min, max] of KNOBS) if (typeof src[key] === 'number' && isFinite(src[key])) { p[key] = Math.min(max, Math.max(min, src[key])); n++; }
     if (FT.some(([t]) => t === src.ftype)) p.ftype = src.ftype;
     resync(); buildTypes(); preview();
-    $('txtNote').textContent = n ? '読み込んだ(' + n + 'こ)。' : '設定が見つからなかった。';
+    $('txtNote').textContent = n ? T('読み込んだ(' + n + 'こ)。', 'Loaded (' + n + ' values).') : T('設定が見つからなかった。', 'No settings found.');
   }
 
   async function save() {
@@ -175,7 +179,7 @@
   }
 
   // ---- 画面 ----
-  const FT = [['none', 'なし(素のノイズ)'], ['lowpass', 'ローパス(低い方を残す)'], ['bandpass', 'バンドパス(ある高さだけ)'], ['highpass', 'ハイパス(高い方を残す)']];
+  const FT = [['none', T('なし(素のノイズ)', 'None (raw noise)')], ['lowpass', T('ローパス(低い方を残す)', 'Low-pass')], ['bandpass', T('バンドパス(ある高さだけ)', 'Band-pass')], ['highpass', T('ハイパス(高い方を残す)', 'High-pass')]];
   function buildTypes() {
     $('ftype').innerHTML = '';
     for (const [t, label] of FT) {
@@ -188,20 +192,20 @@
   }
   // つまみを項目ごとにまとめる(音の流れの順)。名前は見出しの言葉をくり返さない(2026-11-26)
   const GROUPS = [
-    ['鳴り方', ['attack', 'hold', 'decay', 'claps']],
-    ['フィルター(どの高さを残すか)', ['cutoff', 'q', 'sweep'], 'ftype'],
-    ['歪み', ['drive']],
-    ['EQ(山を2つ作る)', ['eq1Hz', 'eq1Gain', 'eq1Q', 'eq2Hz', 'eq2Gain', 'eq2Q']],
-    ['コンプ', ['comp', 'compAtk']],
-    ['音量', ['volume']],
-    ['予備: サイン波を足す', ['sine', 'sineHz', 'sineDrop', 'sineDecay'], null, true],
+    [T('鳴り方', 'Envelope'), ['attack', 'hold', 'decay', 'claps']],
+    [T('フィルター(どの高さを残すか)', 'Filter'), ['cutoff', 'q', 'sweep'], 'ftype'],
+    [T('歪み', 'Drive'), ['drive']],
+    [T('EQ(山を2つ作る)', 'EQ (2 bands)'), ['eq1Hz', 'eq1Gain', 'eq1Q', 'eq2Hz', 'eq2Gain', 'eq2Q']],
+    [T('コンプ', 'Compressor'), ['comp', 'compAtk']],
+    [T('音量', 'Volume'), ['volume']],
+    [T('予備: サイン波を足す', 'Extra: add a sine wave'), ['sine', 'sineHz', 'sineDrop', 'sineDecay'], null, true],
   ];
   const syncs = [];
   for (const [title, keys, extra, fold] of GROUPS) {
     let host = $('knobs');
     if (fold) {   // 予備の項目は、たたんでおく(見出しを押すと開く)
       const d = document.createElement('details'); d.style.marginTop = '22px';
-      const s = document.createElement('summary'); s.textContent = title + '(ふだんは使わない。ノイズだけで作れないときに)'; s.style.cursor = 'pointer';
+      const s = document.createElement('summary'); s.textContent = title + T('(ふだんは使わない。ノイズだけで作れないときに)', ' (not normally used; for when noise alone is not enough)'); s.style.cursor = 'pointer';
       d.appendChild(s); host.appendChild(d); host = d;
     } else {
       const h = document.createElement('h3'); h.className = 'sub'; h.textContent = title; host.appendChild(h);
@@ -212,11 +216,11 @@
   }
   const resync = () => syncs.forEach((f) => f());
   for (const name of Object.keys(PRESETS)) {
-    const b = document.createElement('button'); b.textContent = name;
+    const b = document.createElement('button'); b.textContent = PNAME[name];
     b.onclick = () => { Object.assign(p, PRESETS[name]); resync(); buildTypes(); preview(); hit(); };
     $('presets').appendChild(b);
   }
-  { const b = document.createElement('button'); b.id = 'random'; b.textContent = 'でたらめにする'; $('presets').appendChild(b); }   // ひな形の並びの最後に(2026-11-26、本人)
+  { const b = document.createElement('button'); b.id = 'random'; b.textContent = T('でたらめにする', 'Randomize'); $('presets').appendChild(b); }   // ひな形の並びの最後に(2026-11-26、本人)
   // 書き出しと同じ音を作って、鳴った直後のいちばん強いところ(50ミリ秒)を測り、ひな形と同じくらい(約-20dB)になるよう音量を決める
   async function level(target = -20) {
     p.volume = 1;
@@ -250,8 +254,8 @@
   $('txtIn').onclick = txtIn;
   $('txtCopy').onclick = async () => {
     if (!$('txtBox').value) txtOut();
-    try { await navigator.clipboard.writeText($('txtBox').value); $('txtNote').textContent = 'コピーした。'; }
-    catch (e) { $('txtBox').focus(); $('txtBox').select(); $('txtNote').textContent = '選んだので、長押しでコピー。'; }
+    try { await navigator.clipboard.writeText($('txtBox').value); $('txtNote').textContent = T('コピーした。', 'Copied.'); }
+    catch (e) { $('txtBox').focus(); $('txtBox').select(); $('txtNote').textContent = T('選んだので、長押しでコピー。', 'Text selected. Long-press to copy.'); }
   };
   window.addEventListener('keydown', (e) => { if (e.target && e.target.tagName === 'TEXTAREA') return; if (e.code === 'Space' && !e.repeat) { e.preventDefault(); hit(); } if (e.code === 'Escape') stopAll(); });
   buildTypes(); preview();

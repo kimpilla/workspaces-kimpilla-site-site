@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chorus Stack | kimpilla</title>
+<link rel="stylesheet" href="../../style.css">
+<style>
+  .stagerow { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; flex-wrap: wrap; }
+  .stagerow button { width: 2.4em; height: 2.4em; font-size: 16px; }
+  .stagerow output { min-width: 3.5em; text-align: center; font-size: 18px; }
+  .stagerow { margin: 4px 0 10px; }
+  .ctl { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px 24px; align-items: start; }
+  .ctl .lfowrap { position: sticky; top: 8px; align-self: start; background: var(--bg); z-index: 2; padding-bottom: 4px; }
+  .ctl .knobs { grid-template-columns: 1fr; }
+  .ctlmain { padding-bottom: 150px; }
+  #addWave { padding: 10px 18px; font-size: 15px; }
+  .tp { display: flex; gap: 6px; margin-bottom: 6px; }
+  canvas#lfo { display: block; width: 100%; height: 190px; border: 1px solid var(--line); }
+  .lfowrap .small { margin: 4px 0 0; }
+  .grp { border: 1px solid var(--line);  border-radius: 4px; margin: 0 0 8px; padding: 0 10px 6px; }
+  .gh { padding: 8px 0 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .gh b { font-size: 15px; } .gh span { font-size: 12px; color: var(--muted); }
+  .grp > summary { cursor: pointer; padding: 8px 0; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .grp > summary::-webkit-details-marker { display: none; }
+  .grp > summary::before { content: "▸"; color: var(--muted); }
+  .grp[open] > summary::before { content: "▾"; }
+  .grp > summary b { font-size: 15px; }
+  .grp > summary span { font-size: 12px; color: var(--muted); }
+  .grp .sub { margin: 6px 0 2px; }
+  .grp .sub > summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+  .waverow { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+  .wavehead { display: flex; justify-content: space-between; align-items: center; }
+  .wavehead button { padding: 2px 10px; }
+  .warn { font-weight: bold; }
+  @media (max-width: 700px) { .ctl { grid-template-columns: 1fr; } .ctlmain { padding-bottom: 60px; } .ctl .lfowrap { order: -1; top: 0; padding: 6px 0 4px; } canvas#lfo { height: 110px; } .ctl .lfowrap .small { display: none; } .tp { margin-bottom: 4px; } }
+</style>
+<script src="../../audio-unlock.js?v=7"></script>
+</head>
+<body>
+<header>
+  <a class="home" href="../../index.html">kimpilla</a>
+  <nav><a href="../../apps.html">Apps</a></nav>
+</header>
+<main>
+<h1>Chorus Stack</h1>
+<p>Chain 1 to 64 choruses in series and hear how far you can stack them before the sound breaks into glitch noise.</p>
+<p class="warn">⚠ Raising the stage count or feedback can make it suddenly loud. Turn your device volume down first.</p>
+<p class="small" data-siteonly>Download: <a href="../../downloads/chorusglitch-en.zip" download>App package (zip: offline version and manual)</a> / <a href="../../downloads/chorusglitch-en_manual.pdf">Manual (PDF)</a> ・ <a href="../chorusglitch/index.html">日本語版</a></p>
+
+<p><button id="play">Play</button><button id="stop">Stop</button><button id="save">Save WAV</button> <label class="small">Length <select id="saveLen"><option value="auto">Auto</option><option value="5">5 s</option><option value="10">10 s</option><option value="30">30 s</option></select></label></p>
+<p class="small">To use the sound, record it with screen recording or an audio recorder.</p>
+<canvas class="wave" id="scope"></canvas>
+<p class="small" id="status"></p>
+
+<h2>Source</h2>
+<p class="small">Choose a built-in sound or your own audio file.</p>
+<p class="choices" id="sources"></p>
+<p class="small"><label>Other sounds: <select id="otherSrc"><option value="">Choose…</option></select></label></p>
+<p id="filerow" hidden><input type="file" id="file" accept="audio/*"></p>
+
+<h2>Controls</h2>
+<div class="ctl">
+ <div class="ctlmain">
+  <div class="grp"><div class="gh"><b>Modulation</b><span>stages, delay, depth, rate, spread</span></div>
+    <div class="stagerow"><span>Stages</span><button id="stDown" aria-label="One stage fewer">−</button><output id="stOut"></output><button id="stUp" aria-label="One stage more">+</button><span class="small">Hold to keep changing</span></div>
+    <div class="knobs" id="knobsMod"></div>
+    <details class="sub"><summary>Spread details (these move together with "Spread" above)</summary>
+      <div class="knobs" id="knobsFine"></div>
+    </details>
+  </div>
+  <div class="grp"><div class="gh"><b>Macro</b><span>moves all stages together</span></div>
+    <div class="knobs" id="knobsMacro"></div>
+    <details class="sub"><summary>Auto-sweep the macro</summary>
+      <div class="knobs" id="knobsMacro2"></div>
+    </details>
+  </div>
+  <div class="grp"><div class="gh"><b>Add modulation waves</b><span>layer slow and fast waves</span></div>
+    <div id="waves"></div>
+    <p><button id="addWave">＋ Add a wave</button></p>
+  </div>
+  <div class="grp"><div class="gh"><b>Output</b><span>feedback, mix, volume</span></div>
+    <div class="knobs" id="knobs"></div>
+  </div>
+  <details class="grp"><summary><b>Echo</b><span>a plain delay after the chorus (off at 0%)</span></summary>
+    <div class="knobs" id="knobsFx"></div>
+  </details>
+  <details class="grp"><summary><b>Tremolo</b><span>volume moves up and down like a wave (off at 0%)</span></summary>
+    <div class="knobs" id="knobsTrem"></div>
+  </details>
+  <details class="grp"><summary><b>Compression</b><span>OTT-style and compressor (keeps things from getting out of hand)</span></summary>
+    <div class="knobs" id="knobsComp"></div>
+    <p class="small" id="grOut"></p>
+  </details>
+  <p><button id="reshuffle">Re-roll spread</button><button id="random">Randomize</button><button id="reset">Reset</button></p>
+ </div>
+ <div class="lfowrap">
+   <div class="tp"><button id="play2">Play</button><button id="stop2">Stop</button></div>
+   <canvas id="lfo"></canvas>
+   <p class="small" id="lfoNote"></p>
+ </div>
+</div>
+
+<section class="small">
+<h2>What the controls do</h2>
+<p>Controls are grouped. Echo, Tremolo, Compression, Spread details and Auto-sweep open when clicked. The wave view on the right (on top on phones) stays on screen while you scroll.</p>
+<ul>
+<li><b>Stages</b>: how many choruses are chained. One stage is an ordinary chorus. The more you stack, the more delay and modulation pile up, pitch wobbles and the sound loses its shape.</li>
+<li><b>Delay / Depth</b>: how many milliseconds the sound is delayed, and how far that delay moves. More depth means more pitch wobble.</li>
+<li><b>Rate</b>: an ordinary chorus moves about once per second. At tens of times per second the wobble turns into a grainy texture.</li>
+<li><b>Spread</b>: one control sets four per-stage variations (open "Spread details" to set them separately), like stacking chorus plugins with different settings in a DAW. <b>Rate</b>: each stage moves at a different speed (1/4× to 4× at 100%). <b>Depth</b> / <b>Delay</b>: each stage is larger or smaller than the base value. <b>Phase</b>: where each wave starts (scattered at 100%; at 0% every stage starts moving together). All at 0% gives a regular wobble; higher values break up less predictably. "Re-roll spread" rerolls every stage's values.</li>
+<li><b>Macro</b>: moves rate, depth and delay of every stage with one control, like mapping a chorus to a macro in a DAW and duplicating it. 50% leaves the base settings. Up makes every stage faster, deeper and longer; down does the opposite. Per-stage spread is kept. <b>Auto sweep amount</b> sweeps the macro around its value once per period (0–100% at full amount). Saved WAVs include the sweep.</li>
+<li><b>Feedback</b>: sends the delayed sound back into its own input. Higher sounds metallic; with many stages it sits on the edge of self-oscillation.</li>
+<li><b>Add a wave</b>: adds another modulation wave; the delay time follows the sum of all waves. Layering a slow wave (0.02–2 Hz) and a fast one (a few to tens of Hz) gives tape-like wow and grit at once. Up to 6 can be added. If the total depth is too large for the delay, all waves are scaled down by the same ratio.</li>
+<li><b>Echo</b>: a plain delay after the chorus. Time 20–1000 ms; higher feedback repeats more. Off at 0% (the default).</li>
+<li><b>Tremolo</b>: moves the volume up and down. Fast sounds choppy, slow sounds like a swell. Applied after compression, so it is not squashed. Off at 0% (the default).</li>
+<li><b>OTT-style</b>: splits the sound into low, mid and high bands, compresses each hard and sums them, for a dense, bright sound similar to Ableton Live's OTT. It is an approximation built from browser compressors, not OTT itself. Off at 0%. "Randomize" does not change it.</li>
+<li><b>Compressor amount</b>: reduces the difference between loud and quiet parts, keeping the stack from blowing up. Off at 0%. "Randomize" does not change it or the volume (default 50%). While playing, the current gain reduction is shown.</li>
+<li>Save WAV renders the current settings (the same processing you hear). The source plays for the chosen length, then the echo and feedback tail is rendered until it fades out (up to 20 s). If it has not faded by then, the last second is faded out. "Auto" uses one pass of your own audio file (not looped), or 10 s otherwise.</li>
+</ul>
+</section>
+</main>
+<footer>kimpilla</footer>
+<script src="../common/wav.js"></script>
+<script src="../chorusglitch/chorusglitch.js"></script>
+</body>
+</html>

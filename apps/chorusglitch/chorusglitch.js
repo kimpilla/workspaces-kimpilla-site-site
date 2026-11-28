@@ -3,50 +3,54 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  // 言語: <html lang="en"> のページ(英語版)では英語の文字を出す(2026-11-28)
+  const EN = document.documentElement.lang === 'en', T = (ja, en) => EN ? en : ja;
+  const MS = T('ミリ秒', ' ms'), HZ = T('回/秒', ' Hz'), SEC = T('秒', ' s'), OFF = T('なし', 'Off');
+  const STG = (n) => EN ? n + (n === 1 ? ' stage' : ' stages') : n + '段';   // 段数の表示
 
   const DEFAULTS = { stages: 8, delayMs: 8, depthMs: 3, rate: 0.8, spread: 0.5, spreadDepth: 0.5, spreadDelay: 0.3, spreadPhase: 1, feedback: 0.2, mix: 0.5, spreadAll: 0.5, tremDepth: 0, tremRate: 4, fxTime: 300, fxFb: 0.35, fxMix: 0, macro: 0.5, macroAuto: 0, macroPeriod: 4, ott: 0.4, comp: 0.5, volume: 0.4 };
   const p = Object.assign({}, DEFAULTS);
   const PCT = (v) => Math.round(v * 100) + '%';
   const KNOBS_MOD = [                  // ふだん使うつまみ(揺れに関するもの。右の図に動きが出る)
-    ['delayMs', '遅れ', 3, 40, (v) => v.toFixed(1) + 'ミリ秒', true],
-    ['depthMs', '揺れの深さ', 0, 20, (v) => v.toFixed(1) + 'ミリ秒'],
-    ['rate', '揺れの速さ', 0.05, 60, (v) => v.toFixed(2) + '回/秒', true],
-    ['spreadAll', 'ばらつき(段ごとの違い)', 0, 1, PCT],
+    ['delayMs', T('遅れ', 'Delay'), 3, 40, (v) => v.toFixed(1) + MS, true],
+    ['depthMs', T('揺れの深さ', 'Depth'), 0, 20, (v) => v.toFixed(1) + MS],
+    ['rate', T('揺れの速さ', 'Rate'), 0.05, 60, (v) => v.toFixed(2) + HZ, true],
+    ['spreadAll', T('ばらつき(段ごとの違い)', 'Spread (per-stage variation)'), 0, 1, PCT],
   ];
   const KNOBS_FINE = [                 // 「もっと細かく」: ばらつきの内訳
-    ['spread', '速さのばらつき', 0, 1, (v) => Math.round(v * 100) + '%'],
-    ['spreadDepth', '深さのばらつき', 0, 1, (v) => Math.round(v * 100) + '%'],
-    ['spreadDelay', '遅れのばらつき', 0, 1, (v) => Math.round(v * 100) + '%'],
-    ['spreadPhase', '出だしのばらつき', 0, 1, (v) => Math.round(v * 100) + '%'],
+    ['spread', T('速さのばらつき', 'Rate spread'), 0, 1, (v) => Math.round(v * 100) + '%'],
+    ['spreadDepth', T('深さのばらつき', 'Depth spread'), 0, 1, (v) => Math.round(v * 100) + '%'],
+    ['spreadDelay', T('遅れのばらつき', 'Delay spread'), 0, 1, (v) => Math.round(v * 100) + '%'],
+    ['spreadPhase', T('出だしのばらつき', 'Phase spread'), 0, 1, (v) => Math.round(v * 100) + '%'],
   ];
   const KNOBS_MACRO = [                // マクロ: 全段の「速さ・深さ・遅れ」を、1本で同時に動かす
-    ['macro', 'マクロ(全段をまとめて動かす)', 0, 1, PCT],
+    ['macro', T('マクロ(全段をまとめて動かす)', 'Macro (moves all stages together)'), 0, 1, PCT],
   ];
   const KNOBS_MACRO2 = [
-    ['macroAuto', '自動で往復させる幅', 0, 1, (v) => v < 0.02 ? '止める' : Math.round(v * 100) + '%'],
-    ['macroPeriod', '往復の周期', 0.5, 30, (v) => v.toFixed(1) + '秒', true],
+    ['macroAuto', T('自動で往復させる幅', 'Auto sweep amount'), 0, 1, (v) => v < 0.02 ? T('止める', 'Off') : Math.round(v * 100) + '%'],
+    ['macroPeriod', T('往復の周期', 'Sweep period'), 0.5, 30, (v) => v.toFixed(1) + SEC, true],
   ];
   const KNOBS_OUT = [
-    ['feedback', 'フィードバック', 0, 0.95, PCT],
-    ['mix', '混ぜる量', 0, 1, PCT],
-    ['volume', '音量', 0, 1, PCT],
+    ['feedback', T('フィードバック', 'Feedback'), 0, 0.95, PCT],
+    ['mix', T('混ぜる量', 'Mix'), 0, 1, PCT],
+    ['volume', T('音量', 'Volume'), 0, 1, PCT],
   ];
   const KNOBS_FX = [                   // コーラスの後ろにつなぐ、ふつうのディレイ(エコー)
-    ['fxMix', 'ディレイの量', 0, 1, (v) => v < 0.02 ? 'なし' : PCT(v)],
-    ['fxTime', 'ディレイの間隔', 20, 1000, (v) => Math.round(v) + 'ミリ秒', true],
-    ['fxFb', 'ディレイのくり返し', 0, 0.9, PCT],
+    ['fxMix', T('ディレイの量', 'Echo mix'), 0, 1, (v) => v < 0.02 ? OFF : PCT(v)],
+    ['fxTime', T('ディレイの間隔', 'Echo time'), 20, 1000, (v) => Math.round(v) + MS, true],
+    ['fxFb', T('ディレイのくり返し', 'Echo feedback'), 0, 0.9, PCT],
   ];
   const KNOBS_TREM = [                 // 音量を、波のように大きく・小さくする(トレモロ)
-    ['tremDepth', '音量の波の深さ', 0, 1, (v) => v < 0.02 ? 'なし' : PCT(v)],
-    ['tremRate', '音量の波の速さ', 0.1, 40, (v) => v.toFixed(2) + '回/秒', true],
+    ['tremDepth', T('音量の波の深さ', 'Tremolo depth'), 0, 1, (v) => v < 0.02 ? OFF : PCT(v)],
+    ['tremRate', T('音量の波の速さ', 'Tremolo rate'), 0.1, 40, (v) => v.toFixed(2) + HZ, true],
   ];
   const KNOBS_COMP = [
-    ['ott', 'OTT風(3帯域の圧縮)', 0, 1, (v) => v < 0.02 ? 'なし' : PCT(v)],
-    ['comp', 'コンプの強さ', 0, 1, (v) => v < 0.02 ? 'なし' : PCT(v)],
+    ['ott', T('OTT風(3帯域の圧縮)', 'OTT-style (3-band compression)'), 0, 1, (v) => v < 0.02 ? OFF : PCT(v)],
+    ['comp', T('コンプの強さ', 'Compressor amount'), 0, 1, (v) => v < 0.02 ? OFF : PCT(v)],
   ];
   const KNOBS = KNOBS_MOD.concat(KNOBS_FINE, KNOBS_MACRO, KNOBS_MACRO2, KNOBS_OUT, KNOBS_FX, KNOBS_TREM, KNOBS_COMP);
-  const SOURCES = [['sine', 'サイン波(ひとつの高さ)'], ['file', '自分の音のファイル']];                 // 基本の2つ
-  const OTHERS = [['chord', 'のこぎり波の和音'], ['pluck', 'ポロンと鳴るくり返し'], ['noise', 'ノイズ']];   // ほかの音(ドロップダウン)
+  const SOURCES = [['sine', T('サイン波(ひとつの高さ)', 'Sine wave (single pitch)')], ['file', T('自分の音のファイル', 'Your own audio file')]];                 // 基本の2つ
+  const OTHERS = [['chord', T('のこぎり波の和音', 'Saw-wave chord')], ['pluck', T('ポロンと鳴るくり返し', 'Plucked loop')], ['noise', T('ノイズ', 'Noise')]];   // ほかの音(ドロップダウン)
   let source = 'sine', fileBuf = null;
   let seeds = [];                     // 段ごとの揺れの速さのばらつき(-1〜1)
   let seedsX = [];                    // 追加した波ごとの、段ごとのばらつき
@@ -206,7 +210,7 @@
     ensure();
     if (running) running.stop();
     running = build(ctx, analyser, ctx.currentTime + 0.02);
-    $('status').textContent = '再生中: ' + Math.round(p.stages) + '段';
+    $('status').textContent = T('再生中: ', 'Playing: ') + STG(Math.round(p.stages));
     meterOn();
   }
   function stop() { if (running) { running.stop(); running = null; } $('status').textContent = ''; $('grOut').textContent = ''; }
@@ -216,7 +220,7 @@
     meterT = setInterval(() => {
       if (!running) { clearInterval(meterT); meterT = null; return; }
       const r = running.comp.reduction;
-      $('grOut').textContent = 'コンプが押さえている量: ' + (r < -0.05 ? r.toFixed(1) : '0.0') + ' dB';
+      $('grOut').textContent = T('コンプが押さえている量: ', 'Compressor gain reduction: ') + (r < -0.05 ? r.toFixed(1) : '0.0') + ' dB';
     }, 120);
   }
   setInterval(() => { if (running && running.apply && p.macroAuto >= 0.02) running.apply(); }, 50);   // 自動の往復は、鳴らしたまま、少しずつ動かす
@@ -241,11 +245,12 @@
     const srcLen = sel === 'auto' ? (isFile ? fileBuf.duration : 10) : +sel;
     const total = srcLen + TAIL;
     const rate = 44100, oc = new OfflineAudioContext(2, Math.ceil(rate * total), rate);
-    $('status').textContent = '書き出し中…';
+    $('status').textContent = T('書き出し中…', 'Rendering…');
     build(oc, oc.destination, 0, 0, { srcLen, once, total });
     const r = trimTail(await oc.startRendering(), Math.floor(srcLen * rate)), buf = r.buf;
     const secs = (buf.length / rate).toFixed(1);
-    $('status').textContent = '書き出しました(' + Math.round(p.stages) + '段、' + secs + '秒)' + (r.cut ? '。響きが' + TAIL + '秒で消えきらなかったので、最後の1秒をフェードアウトした' : '');
+    $('status').textContent = T('書き出しました(' + Math.round(p.stages) + '段、' + secs + '秒)' + (r.cut ? '。響きが' + TAIL + '秒で消えきらなかったので、最後の1秒をフェードアウトした' : ''),
+      'Saved (' + STG(Math.round(p.stages)) + ', ' + secs + ' s)' + (r.cut ? '. The tail did not fade out within ' + TAIL + ' s, so the last second was faded out' : ''));
     saveBlob(audioBufferToWav(buf), 'chorus' + Math.round(p.stages) + '_' + new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '') + '.wav', $('status'));
   }
   // 響きが消えたあとの無音(−80dBより小さい)を切り落とし、最後の20ミリ秒をフェードアウトする(元の音を鳴らしている間は切らない)。
@@ -298,7 +303,7 @@
         g.fillText(ms + 'ms', padL - 4 * dpr, Y(ms));
       }
       g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-      g.fillText('← 1秒前', X(0), H - 3 * dpr); g.textAlign = 'right'; g.fillText('いま →', X(1), H - 3 * dpr);
+      g.fillText(T('← 1秒前', '← 1 s ago'), X(0), H - 3 * dpr); g.textAlign = 'right'; g.fillText(T('いま →', 'now →'), X(1), H - 3 * dpr);
       let minSc = 1;                                              // 実際の音と同じ計算(stageSet)
       const now = performance.now() / 1000, n = Math.round(p.stages), shown = Math.min(n, SHOW);
       g.strokeStyle = fg; g.lineWidth = 1.4 * dpr; g.lineJoin = 'round';
@@ -315,7 +320,9 @@
         g.stroke();
       }
       g.globalAlpha = 1;
-      $('lfoNote').textContent = '遅れの時間が、段ごとにどう揺れているか。' + (n > SHOW ? '(' + n + '段のうち、' + SHOW + '段を表示)' : '(' + n + '段)') + '線の数=段数、波の高さ=揺れの深さ、波の細かさ=揺れの速さ、線ごとの違い=ばらつき。' + (extra.length ? '追加した波は、足し算した形で出ている。' : '') + (minSc < 0.995 ? ' ※深さの合計が「遅れ」に収まらない段があるので、その段の波を、最大' + Math.round((1 - minSc) * 100) + '%小さくしている(遅れを大きくすると、小さくならない)。' : '');
+      $('lfoNote').textContent = EN
+        ? 'How each stage\'s delay time is moving. ' + (n > SHOW ? '(Showing ' + SHOW + ' of ' + n + ' stages) ' : '(' + n + ' stages) ') + 'Lines = stages, wave height = depth, wave density = rate, differences between lines = spread.' + (extra.length ? ' Added waves are shown summed.' : '') + (minSc < 0.995 ? ' * Some stages have more total depth than their delay allows, so their waves are scaled down by up to ' + Math.round((1 - minSc) * 100) + '% (raise Delay to avoid this).' : '')
+        : '遅れの時間が、段ごとにどう揺れているか。' + (n > SHOW ? '(' + n + '段のうち、' + SHOW + '段を表示)' : '(' + n + '段)') + '線の数=段数、波の高さ=揺れの深さ、波の細かさ=揺れの速さ、線ごとの違い=ばらつき。' + (extra.length ? '追加した波は、足し算した形で出ている。' : '') + (minSc < 0.995 ? ' ※深さの合計が「遅れ」に収まらない段があるので、その段の波を、最大' + Math.round((1 - minSc) * 100) + '%小さくしている(遅れを大きくすると、小さくならない)。' : '');
       requestAnimationFrame(frame);
     })();
   }
@@ -340,9 +347,9 @@
     ensure();
     try {
       fileBuf = await ctx.decodeAudioData(await f.arrayBuffer());
-      $('status').textContent = '読み込みました: ' + f.name;
+      $('status').textContent = T('読み込みました: ', 'Loaded: ') + f.name;
       play();
-    } catch (err) { $('status').textContent = '読めませんでした(' + f.name + ')'; }
+    } catch (err) { $('status').textContent = T('読めませんでした(' + f.name + ')', 'Could not read ' + f.name); }
   };
   let resyncFine = () => {};
   const modChanged = (key) => {                 // 「ばらつき」1本で、細かい4つを、まとめて決める
@@ -363,19 +370,19 @@
   const resyncFx = buildKnobs($('knobsFx'), KNOBS_FX, p, liveChanged);
   const resyncTrem = buildKnobs($('knobsTrem'), KNOBS_TREM, p, liveChanged);
   const resyncComp = buildKnobs($('knobsComp'), KNOBS_COMP, p, liveChanged);
-  const showStages = () => { $('stOut').textContent = Math.round(p.stages) + '段'; };
+  const showStages = () => { $('stOut').textContent = STG(Math.round(p.stages)); };
   // 追加した波の行(速さ・深さ・消すボタン)
   const WAVEKNOBS = [
-    ['rate', '速さ', 0.02, 60, (v) => v.toFixed(2) + '回/秒', true],
-    ['depth', '深さ', 0, 20, (v) => v.toFixed(1) + 'ミリ秒'],
+    ['rate', T('速さ', 'Rate'), 0.02, 60, (v) => v.toFixed(2) + HZ, true],
+    ['depth', T('深さ', 'Depth'), 0, 20, (v) => v.toFixed(1) + MS],
   ];
   function renderWaves() {
     const box = $('waves'); box.innerHTML = '';
     extra.forEach((w, i) => {
       const row = document.createElement('div'); row.className = 'waverow';
       const head = document.createElement('div'); head.className = 'wavehead';
-      const t = document.createElement('b'); t.textContent = '波' + (i + 2);
-      const x = document.createElement('button'); x.textContent = '消す'; x.setAttribute('aria-label', '波' + (i + 2) + 'を消す');
+      const t = document.createElement('b'); t.textContent = T('波', 'Wave ') + (i + 2);
+      const x = document.createElement('button'); x.textContent = T('消す', 'Remove'); x.setAttribute('aria-label', T('波' + (i + 2) + 'を消す', 'Remove wave ' + (i + 2)));
       x.onclick = () => { extra.splice(i, 1); renderWaves(); changed(); };
       head.append(t, x);
       const kb = document.createElement('div'); kb.className = 'knobs';

@@ -127,7 +127,7 @@ def bundle(app):
 
 
 def icon(app, out):
-    thumb = os.path.join(ROOT, 'thumbs', app + '.jpg')
+    thumb = os.path.join(ROOT, 'thumbs', re.sub(r'-en$', '', app) + '.jpg')   # 英語版(<app>-en)は、日本語版と同じアイコン
     for s in (192, 512):
         dst = os.path.join(out, 'icon-%d.png' % s)
         try:

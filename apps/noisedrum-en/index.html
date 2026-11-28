@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noise Drum | kimpilla</title>
+<link rel="stylesheet" href="../../style.css">
+<script src="../../audio-unlock.js?v=7"></script>
+<style>
+  /* ドラッグで文字が選ばれない・ダブルタップで拡大しない。ピンチの拡大縮小はできる(2026-11-26、本人) */
+  html, body, body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  body textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  input[type=range] { touch-action: pan-y pinch-zoom; }
+  /* 波形と、鳴らす・止める・保存は、下へ動かしても上に残る(2026-11-26、本人) */
+  .dock { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 2px 0 4px; border-bottom: 1px solid var(--line); }
+  .dock p { margin: 0; }
+  .dock button, .dock button.pad { margin: 4px 6px 4px 0; padding: 6px 12px; min-width: 0; min-height: 0; font-size: 15px; }
+  .dock button.pad { font-weight: bold; }
+  .dock canvas.wave { height: 72px; margin: 2px 0 0; }
+  .dock #savenote:empty { display: none; }
+  .warn { font-weight: bold; }
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../../index.html">kimpilla</a>
+  <nav><a href="../../apps.html">Apps</a></nav>
+</header>
+<main>
+<h1>Noise Drum</h1>
+<p>Make drum sounds from white noise alone.</p>
+<p class="warn">⚠ It can be loud. Turn your device volume down first.</p>
+<p class="small" data-siteonly>Download: <a href="../../downloads/noisedrum-en.zip" download>App package (zip: offline version and manual)</a> / <a href="../../downloads/noisedrum-en_manual.pdf">Manual (PDF)</a> ・ <a href="../noisedrum/index.html">日本語版</a></p>
+
+<div class="dock">
+<p><button class="pad" id="hit">▶ Play</button><button id="stop">■ Stop</button><button id="save">Save WAV</button></p>
+<p class="small">Space plays, Esc stops. To use the sound, record it with screen recording or an audio recorder.</p>
+<canvas class="wave" id="wave"></canvas>
+<p class="small" id="savenote"></p>
+</div>
+
+<h2>Presets</h2>
+<p class="small">Pick a clap, snare, hi-hat or kick, then reshape it with the controls below.</p>
+<p id="presets"></p>
+
+<h2>Controls</h2>
+<p class="choices" id="ftype"></p>
+<div id="knobs"></div>
+
+<h2>Save and load settings as text</h2>
+<p class="small">"Export" puts the current settings in the box below as text. Paste it somewhere to keep it. To restore, paste it into the box and press "Load".</p>
+<p><button id="txtOut">Export</button><button id="txtCopy">Copy</button><button id="txtIn">Load</button></p>
+<textarea id="txtBox" rows="4" style="width:100%;font:12px monospace" spellcheck="false"></textarea>
+<p class="small" id="txtNote"></p>
+
+<section class="small">
+<h2>What the controls do</h2>
+<ul>
+<li><b>Hold</b>: how long the noise stays at full level. At 0 it starts fading the moment it is triggered.</li>
+<li><b>Decay</b>: time to fade out. Short for hi-hats, longer for cymbal or snare tails.</li>
+<li><b>Retrigger</b>: re-triggers the sound a few times in quick succession, giving a clap its "flam".</li>
+<li><b>Filter</b>: low-pass keeps the lows, high-pass keeps the highs, band-pass keeps one region.</li>
+<li><b>Sweep</b>: opens the filter only at the moment of the hit, then closes it. Adds a sharp attack.</li>
+<li><b>Drive</b>: squashes and dirties the waveform.</li>
+<li><b>EQ</b>: two peaking bands. Negative gain makes a dip.</li>
+<li><b>Compressor</b>: controls peaks. A slower attack lets the transient through, which gives a kick its punch.</li>
+<li><b>Extra: add a sine wave</b>: not normally used (all presets leave it at 0). Adds a falling low tone for a body that noise alone cannot give.</li>
+</ul>
+</section>
+</main>
+<footer>kimpilla</footer>
+<script src="../common/wav.js"></script>
+<script src="../noisedrum/noisedrum.js"></script>
+</body>
+</html>

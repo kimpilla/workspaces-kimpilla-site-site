@@ -39,7 +39,7 @@ function buildKnobs(box, defs, p, onchange) {
 // ファイルを保存する。claude.aiの試し版(ページの中から保存できない)では、そのことを表示する
 function saveBlob(blob, filename, statusEl) {
   if (window.claude) {
-    if (statusEl) statusEl.textContent = 'この試し版のページでは、ファイルを保存できません(公開版のサイトでは保存できます)。';
+    if (statusEl) statusEl.textContent = document.documentElement.lang === 'en' ? 'Files cannot be saved on this preview page.' : 'この試し版のページでは、ファイルを保存できません(公開版のサイトでは保存できます)。';
     return;
   }
   const a = document.createElement('a');

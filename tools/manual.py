@@ -124,9 +124,11 @@ def manual(app, html_only=False):
     md = open(src, encoding='utf-8').read()
     title = (re.search(r'^#\s+(.+)', md, re.M) or [None, app])[1].strip()
     body = md2html(md, adir)
-    doc = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>%s 操作マニュアル</title><style>%s</style></head><body>%s<p class="foot">kimpilla</p></body></html>' % (html.escape(title), CSS, body)
+    en = app.endswith('-en')   # 英語版(<app>-en): 英語のページとファイル名にする
+    doc = '<!doctype html><html lang="%s"><head><meta charset="utf-8"><title>%s %s</title><style>%s</style></head><body>%s<p class="foot">kimpilla</p></body></html>' % (
+        'en' if en else 'ja', html.escape(title), 'Manual' if en else '操作マニュアル', CSS, body)
     out = os.path.join(DIST, app); os.makedirs(out, exist_ok=True)
-    name = re.sub(r'[\\/:*?"<>| ]', '_', title) + '_操作マニュアル'
+    name = re.sub(r'[\\/:*?"<>| ]', '_', title) + ('_Manual' if en else '_操作マニュアル')
     hp = os.path.join(out, name + '.html')
     open(hp, 'w', encoding='utf-8').write(doc)
     if html_only:
