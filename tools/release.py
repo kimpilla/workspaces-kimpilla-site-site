@@ -30,9 +30,11 @@ for app in sys.argv[1:]:
     if '警告' in r.stdout or r.returncode:
         ok = False
     shutil.copy(os.path.join(out, app + '.zip'), os.path.join(DL, app + '.zip'))
-    pdfs = glob.glob(os.path.join(out, '*.pdf'))
-    if pdfs:
-        shutil.copy(pdfs[0], os.path.join(DL, app + '_manual.pdf'))
-    print('%s: downloads/%s.zip%s' % (app, app, ' と downloads/%s_manual.pdf' % app if pdfs else ''))
+    pdfs = sorted(glob.glob(os.path.join(out, '*.pdf')))
+    for pdf in pdfs:   # 英語のマニュアル(ファイル名が _Manual.pdf)は <app>_manual_en.pdf、日本語は <app>_manual.pdf
+        dst = app + ('_manual_en.pdf' if pdf.endswith('_Manual.pdf') and not app.endswith('-en') else '_manual.pdf')
+        shutil.copy(pdf, os.path.join(DL, dst))
+        print('%s: downloads/%s' % (app, dst))
+    print('%s: downloads/%s.zip' % (app, app))
 if not ok:
     print('警告が出たアプリがある。配る前に直す')

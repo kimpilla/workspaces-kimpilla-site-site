@@ -418,13 +418,13 @@
   const fromS = (s, min, max, log) => log ? min * Math.pow(max / min, s) : min + s * (max - min);
   const f1 = (n, u) => (v) => v.toFixed(n) + u;
   const ctlDefs = {
-    g1: [['cutoff', 'CUTOFF', '明るさ', 80, 12000, 1, true, (v) => Math.round(v) + 'Hz'], ['q', 'RESO', 'クセ', 0.1, 25, 0.1, false, f1(1, '')], ['fEnv', 'F-ENV', '押した瞬間の開き', 0, 6, 0.1, false, (v) => v < 0.05 ? 'OFF' : '+' + v.toFixed(1)], ['fDecay', 'F-DEC', '閉じる時間', 0.02, 3, 0.01, true, f1(2, 's')]],
-    g7: [['fmDepth', 'WARP FM', 'ワープの強さ', 0, 2000, 1, false, (v) => Math.round(v)], ['fmRatio', 'FM RATIO', '比率', 0.5, 8, 0.5, false, (v) => '×' + v]],
-    g2: [['osc2', 'OSC2 MIX', '2つ目の量', 0, 1, 0.01, false, (v) => v < 0.02 ? 'OFF' : Math.round(v * 100) + '%'], ['detune', 'DETUNE', 'ずらし', 0, 50, 0.5, false, f1(1, 'ct')], ['sub', 'SUB', '1オクターブ下', 0, 1, 0.01, false, (v) => v < 0.02 ? 'OFF' : Math.round(v * 100) + '%']],
-    g3: [['sweep', 'PITCH SWP', '音程すべり', -3, 3, 0.05, false, (v) => Math.abs(v) < 0.05 ? 'OFF' : (v > 0 ? '↑' : '↓') + Math.abs(v).toFixed(1) + 'oct'], ['noise', 'NOISE', 'ノイズ', 0, 1, 0.01, false, (v) => v < 0.02 ? 'OFF' : Math.round(v * 100) + '%'], ['wobble', 'WOBBLE', 'うねり', 0, 1, 0.01, false, (v) => v < 0.02 ? 'OFF' : Math.round(v * 100) + '%']],
-    g4: [['delayTime', 'TIME', '間隔', 0.05, 1.2, 0.01, false, f1(2, 's')], ['feedback', 'FDBK', 'くり返し', 0, 0.9, 0.01, false, (v) => Math.round(v * 100) + '%'], ['mix', 'MIX', '量', 0, 1, 0.01, false, (v) => Math.round(v * 100) + '%']],
-    g6: [['arpRate', 'RATE', '速さ(ARP・SEQ)', 1, 20, 0.5, true, (v) => v.toFixed(1) + '/s'], ['arpSpan', 'ARP SPAN', '何オクターブ', 1, 3, 1, false, (v) => Math.round(v) + 'oct']],
-    g5: [['attack', 'ATK', '立ち上がり', 0.001, 2, 0.001, true, f1(2, 's')], ['decay', 'DEC', '減っていく', 0.01, 3, 0.01, true, f1(2, 's')], ['sustain', 'SUS', '押している間', 0, 1, 0.01, false, (v) => Math.round(v * 100) + '%'], ['release', 'REL', '余韻', 0.01, 4, 0.01, true, f1(2, 's')]],
+    g1: [['cutoff', 'CUTOFF', 'brightness', 80, 12000, 1, true, (v) => Math.round(v) + 'Hz'], ['q', 'RESO', 'resonance', 0.1, 25, 0.1, false, f1(1, '')], ['fEnv', 'F-ENV', 'opens at hit', 0, 6, 0.1, false, (v) => v < 0.05 ? 'OFF' : '+' + v.toFixed(1)], ['fDecay', 'F-DEC', 'close time', 0.02, 3, 0.01, true, f1(2, 's')]],
+    g7: [['fmDepth', 'WARP FM', 'warp amount', 0, 2000, 1, false, (v) => Math.round(v)], ['fmRatio', 'FM RATIO', 'ratio', 0.5, 8, 0.5, false, (v) => '×' + v]],
+    g2: [['osc2', 'OSC2 MIX', '2nd osc level', 0, 1, 0.01, false, (v) => v < 0.02 ? 'OFF' : Math.round(v * 100) + '%'], ['detune', 'DETUNE', 'detune', 0, 50, 0.5, false, f1(1, 'ct')], ['sub', 'SUB', '1 oct down', 0, 1, 0.01, false, (v) => v < 0.02 ? 'OFF' : Math.round(v * 100) + '%']],
+    g3: [['sweep', 'PITCH SWP', 'pitch slide', -3, 3, 0.05, false, (v) => Math.abs(v) < 0.05 ? 'OFF' : (v > 0 ? '↑' : '↓') + Math.abs(v).toFixed(1) + 'oct'], ['noise', 'NOISE', 'noise', 0, 1, 0.01, false, (v) => v < 0.02 ? 'OFF' : Math.round(v * 100) + '%'], ['wobble', 'WOBBLE', 'wobble', 0, 1, 0.01, false, (v) => v < 0.02 ? 'OFF' : Math.round(v * 100) + '%']],
+    g4: [['delayTime', 'TIME', 'spacing', 0.05, 1.2, 0.01, false, f1(2, 's')], ['feedback', 'FDBK', 'repeats', 0, 0.9, 0.01, false, (v) => Math.round(v * 100) + '%'], ['mix', 'MIX', 'amount', 0, 1, 0.01, false, (v) => Math.round(v * 100) + '%']],
+    g6: [['arpRate', 'RATE', 'speed (ARP/SEQ)', 1, 20, 0.5, true, (v) => v.toFixed(1) + '/s'], ['arpSpan', 'ARP SPAN', 'octaves', 1, 3, 1, false, (v) => Math.round(v) + 'oct']],
+    g5: [['attack', 'ATK', 'rise', 0.001, 2, 0.001, true, f1(2, 's')], ['decay', 'DEC', 'fall', 0.01, 3, 0.01, true, f1(2, 's')], ['sustain', 'SUS', 'while held', 0, 1, 0.01, false, (v) => Math.round(v * 100) + '%'], ['release', 'REL', 'tail', 0.01, 4, 0.01, true, f1(2, 's')]],
   };
   const setters = {}, waveSync = {};
   function drag(el, key, min, max, log, step, render) {

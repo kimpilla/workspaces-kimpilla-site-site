@@ -116,15 +116,15 @@ def to_pdf(src_html, pdf):
     return False
 
 
-def manual(app, html_only=False):
+def manual(app, html_only=False, md_name='MANUAL.md'):
     adir = os.path.join(ROOT, 'apps', app)
-    src = os.path.join(adir, 'MANUAL.md')
+    src = os.path.join(adir, md_name)
     if not os.path.isfile(src):
         print('%s: apps/%s/MANUAL.md が無い(先に書く)' % (app, app)); return False
     md = open(src, encoding='utf-8').read()
     title = (re.search(r'^#\s+(.+)', md, re.M) or [None, app])[1].strip()
     body = md2html(md, adir)
-    en = app.endswith('-en')   # 英語版(<app>-en): 英語のページとファイル名にする
+    en = app.endswith('-en') or md_name == 'MANUAL_en.md'   # 英語版(<app>-en、または英語のマニュアル MANUAL_en.md): 英語のページとファイル名にする
     doc = '<!doctype html><html lang="%s"><head><meta charset="utf-8"><title>%s %s</title><style>%s</style></head><body>%s<p class="foot">kimpilla</p></body></html>' % (
         'en' if en else 'ja', html.escape(title), 'Manual' if en else '操作マニュアル', CSS, body)
     out = os.path.join(DIST, app); os.makedirs(out, exist_ok=True)
@@ -144,5 +144,9 @@ if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     if not args:
         sys.exit(__doc__)
-    ok = all([manual(a, '--html' in sys.argv) for a in args])
+    ok = True
+    for a in args:
+        ok = manual(a, '--html' in sys.argv) and ok
+        if os.path.isfile(os.path.join(ROOT, 'apps', a, 'MANUAL_en.md')):   # 画面が1つで、マニュアルだけ日本語・英語の2つがあるアプリ(spaceship)
+            ok = manual(a, '--html' in sys.argv, 'MANUAL_en.md') and ok
     sys.exit(0 if ok else 2)

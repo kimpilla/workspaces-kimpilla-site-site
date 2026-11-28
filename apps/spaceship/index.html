@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>宇宙船シンセ | kimpilla</title>
+<title>Spaceship Synth | kimpilla</title>
 <style>
   @font-face { font-family:"Orbitron"; font-weight:500; src:url(orbitron-500.woff2) format("woff2"); }
   @font-face { font-family:"Orbitron"; font-weight:700; src:url(orbitron-700.woff2) format("woff2"); }
@@ -190,9 +190,9 @@
 </head>
 <body>
 <div class="wrap">
-  <header><span>KIMPILLA // 宇宙船シンセ</span><span class="dl" data-siteonly><a href="../../downloads/spaceship.zip" download>DOWNLOAD</a> · <a href="../../downloads/spaceship_manual.pdf">MANUAL</a></span><a href="../../apps.html">← 一覧</a></header>
+  <header><span>KIMPILLA // SPACESHIP SYNTH</span><span class="dl" data-siteonly><a href="../../downloads/spaceship.zip" download>DOWNLOAD</a> · <a href="../../downloads/spaceship_manual_en.pdf">MANUAL</a> · <a href="../../downloads/spaceship_manual.pdf">MANUAL (JP)</a></span><a href="../../apps.html">← APPS</a></header>
   <div class="win"><canvas id="view"></canvas>
-    <div id="vsl" class="vsl" role="slider" aria-label="音量" aria-valuemin="0" aria-valuemax="100"><span class="vl">VOL</span><div class="vt"><div class="vf"></div><i class="vk"></i></div><output></output></div>
+    <div id="vsl" class="vsl" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><span class="vl">VOL</span><div class="vt"><div class="vf"></div><i class="vk"></i></div><output></output></div>
     <div class="hud"><div class="hrow"><div class="lamps" id="lamps"><span><i id="lPw"></i>PWR</span><span><i class="c" id="lVo"></i>VOICE</span><span><i class="y" id="lEc"></i>ECHO</span><span><i class="r" id="lOv"></i>OVL</span><span><i class="r" id="lAc"></i>FX</span></div></div>
       <canvas class="scr" id="scope"></canvas></div>
     <button id="mTog" class="mtog" aria-label="MISSION AUDIO"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M19.188 17.5v152.063C66.86 258.63 151.98 320.656 248.28 341.092a76.4 76.4 0 0 0 23.064 3.563c6.747 0 13.288-.884 19.53-2.53c-47.547 33.525-105.556 53.155-168.187 53.155c-36.77 0-71.258-7.8-103.5-20.342v35.625c39.863 9.25 78.667 13.034 114.188 10.812c22.572-1.413 43.213-4.7 63.063-10.53c-45.634 33.337-107.435 50.03-177.25 49.686v29.44c6.82.457 13.417.874 20.343.874c132.277 0 245.515-77.08 300.283-188.28c.174-.357.357-.708.53-1.064c.236-.48.463-.953.688-1.438c-.046.417-.076.835-.124 1.25c-7.255 62.57-34.964 122.59-82.937 170.563c-7.697 7.696-15.647 14.944-23.94 21.594h104.595c28.33-57.514 37.687-120.485 29.125-180.72c-3.284-23.093-8.64-45.25-16.938-67.188c53.172 71.838 78.54 160.38 71.47 247.907h73.374C492.68 363.235 416.173 252.043 305.406 199c-.273-.13-.538-.276-.812-.406a74 74 0 0 0-3.375-1.53c-.6-.278-1.183-.573-1.783-.845c.102.086.21.16.313.25a76 76 0 0 0-13.5-4c61.317-7.77 125.604 3.935 183.25 37.218c8.896 5.135 17.562 10.86 25.656 16.78v-94.655c-22.682-5.175-45.22-7.668-68.125-7.97c-66.77-.874-133.078 18.29-189.186 54.876c-9.19 4.476-17.36 10.758-24.063 18.343c24.015-56.973 66.21-107.004 123.69-140.188c49.576-28.623 104.276-41.016 157.686-39V17.5h-118.78c-41.383 17.778-79.457 43.683-111.282 75.656c16.34-27.53 36.19-52.736 58.594-75.656h-42.032c-60.804 67.31-91.872 156.46-87 245.656a77 77 0 0 0-.156 4.656c0 14.815 4.25 28.65 11.563 40.407c-47.44-37.913-83.766-90.83-100.625-153.75c-12.45-46.46-12.248-92.975-2.657-136.97H19.188zm252.156 192.188c32.223 0 58.156 25.902 58.156 58.125s-25.933 58.156-58.156 58.156c-11.938 0-23.007-3.57-32.22-9.69a45.4 45.4 0 0 0 20.72 4.97c25.67 0 46.438-20.802 46.437-46.47c.003-23.096-16.51-42.202-38.592-45.81c10.03 6.777 17 18.396 17 31.405c0 20.813-17.123 37.313-37.938 37.313c-13.864 0-25.89-7.378-32.438-18.532a59 59 0 0 1-1.125-11.344c0-32.223 25.934-58.125 58.157-58.125z"/></svg></button>
@@ -205,7 +205,7 @@
         <button class="pbtn" data-p="sonar" style="--k:#9bd0ff"><i></i><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M252.78 20.875c-1.302.012-2.6.03-3.905.063c-37.928.974-76.148 11.153-111.28 31.437C25.164 117.285-13.41 261.322 51.5 373.75s208.946 151.036 321.375 86.125c77.7-44.86 120.1-127.513 117.47-211.406c-3.563 65.847-35.898 128.573-91 169.374a218 218 0 0 1-35.814 25.844c-103.68 59.86-235.983 24.4-295.842-79.282c-59.86-103.68-24.43-235.984 79.25-295.844c35.64-20.576 74.67-29.88 112.968-29.03c63.304 1.4 124.623 30.57 165.438 82.53l-32.594 23.032c-33.27-42.835-84.01-66.6-136.063-67c-.96-.008-1.91-.012-2.875 0c-.964.01-1.943.038-2.906.062c-28.006.717-56.222 8.215-82.156 23.188c-82.99 47.914-111.508 154.322-63.594 237.312s154.32 111.51 237.313 63.594c51.37-29.66 81.862-81.724 86.28-136.78c-12.53 45.37-42.32 86.745-85.438 114.186c-.02.013-.043.018-.062.03l-.344.22a158 158 0 0 1-9.78 6.156c-74.245 42.865-168.918 17.494-211.782-56.75c-42.864-74.243-17.493-168.917 56.75-211.78c23.2-13.396 48.39-20.122 73.375-20.782c47.953-1.266 95.138 19.858 125.968 59.156l-39.844 28.156c-20.232-24.32-50.055-37.79-80.594-38.03c-1.17-.01-2.33 0-3.5.03c-17.035.432-34.176 4.995-49.938 14.094c-50.435 29.12-67.806 93.877-38.687 144.313c29.12 50.434 93.908 67.806 144.344 38.686c21.245-12.267 36.623-30.85 45.124-52.03c-18.815 21.064-44.364 36.888-73.938 44.155c-.04.013-.084.02-.125.033c-37.507 10.787-78.796-4.816-99.217-40.188c-24.07-41.688-9.845-94.712 31.843-118.78c13.028-7.523 27.143-11.314 41.156-11.69c25.66-.685 50.898 10.098 68.188 30.25l-41 28.97c-5.497-4.796-12.664-7.72-20.53-7.72c-17.277 0-31.283 14.007-31.283 31.282c0 17.276 14.004 31.282 31.282 31.282s31.28-14.007 31.28-31.283c0-1.187-.06-2.347-.188-3.5l120.094-57.312l4.03-1.75l-.06-.156l62.25-29.72l9.25-4.438l-5.282-8.812l-19.97-33.375l-5.155-8.625l-8.25 5.813l-8.095 5.718c-45.9-58.864-116.14-91.053-187.844-90.405z"/></svg><b>SONAR</b></button>
       </div>
       <div class="mphelp">TAP <em>ON</em> / TAP AGAIN <em>OFF</em> · EDIT THE PATTERN IN SEQUENCE BELOW</div>
-      <div class="auto"><span>AUTOPILOT</span><button id="gsw" class="tgb on" aria-pressed="true" aria-label="自動で鳴らす"><i></i><b>ON</b></button></div>
+      <div class="auto"><span>AUTOPILOT</span><button id="gsw" class="tgb on" aria-pressed="true" aria-label="Autopilot"><i></i><b>ON</b></button></div>
       <div class="auto"><span>AUTO</span><div id="autoLv" class="slw"></div></div>
     </div>
   </div>
@@ -222,7 +222,7 @@
         <div class="osub sm plate"><i class="sc a"></i><i class="sc b"></i><i class="sc c"></i><i class="sc d"></i><p class="st"><i class="led" id="ecLed"></i>ECHO</p><div class="grid" id="g4"></div></div></div></div>
       <div class="frow">
         <div class="grp mpanel"><p class="gt"><i class="led"></i>FILTER<span>LOW PASS</span></p><i class="sc a"></i><i class="sc b"></i><i class="sc c"></i><i class="sc d"></i><div class="grid" id="g1"></div></div>
-        <div class="rnd"><p class="st">RANDOM</p><div class="rbox" id="rbox"><button type="button" class="rbtn" id="rndBtn" aria-label="ランダム"></button><button type="button" class="rcov" id="rndCov" aria-label="ふたを開ける"></button></div><div class="rseg" id="rRange"><button type="button" class="seg" data-s="voice">VOICE</button><button type="button" class="seg" data-s="fx">FX</button><button type="button" class="seg on" data-s="all">ALL</button></div><button type="button" class="seg rundo" id="rndUndo" disabled>↩ UNDO</button></div>
+        <div class="rnd"><p class="st">RANDOM</p><div class="rbox" id="rbox"><button type="button" class="rbtn" id="rndBtn" aria-label="Randomize"></button><button type="button" class="rcov" id="rndCov" aria-label="Open the cover"></button></div><div class="rseg" id="rRange"><button type="button" class="seg" data-s="voice">VOICE</button><button type="button" class="seg" data-s="fx">FX</button><button type="button" class="seg on" data-s="all">ALL</button></div><button type="button" class="seg rundo" id="rndUndo" disabled>↩ UNDO</button></div>
       </div>
       <div class="grp"><p class="gt">ENVELOPE</p><div class="grid" id="g5"></div></div>
       </div>
