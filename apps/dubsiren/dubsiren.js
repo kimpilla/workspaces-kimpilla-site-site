@@ -3,6 +3,7 @@
 // ゆれの形は、Aが定番の4つ、Bが変わった4つ。B の形と、音の細かい値は仮で、本人が手本と聴き比べて直す。
 (() => {
   const $ = (id) => document.getElementById(id);
+  const EN = document.documentElement.lang === 'en', T = (ja, en) => EN ? en : ja;   // 英語版(<html lang="en">)では英語(2026-11-28)
   const KEY = 'dubsiren-v3';
   const P = { vol: 0.7, decay: 0.35, depth: 0.55, tune: 0.45, sweep: 0.5, rate: 0.4, ftune: 0,
     etime: 0.45, efb: 0.5, emix: 0.45, eon: 1, sel: 0 };
@@ -163,7 +164,7 @@
     const bx = add(panel, '<div class="lab one"><svg viewBox="0 0 66 16"><path d="' + ICONS[i] + '"/></svg></div><div class="pad"></div>', x, 570, 'padbox');
     const pad = bx.querySelector('.pad'); let pid = null;
     // 波のマーク(上の帯)を押すと、音を出さずにそのボタンを選ぶ。つまみをそのボタンの設定にしてから鳴らせる(本人「出す前に切り替え」2026-11-18)
-    const lab = bx.querySelector('.lab'); lab.setAttribute('role', 'button'); lab.tabIndex = 0; lab.setAttribute('aria-label', (i + 1) + '番のボタンを選ぶ(音は出ない)');
+    const lab = bx.querySelector('.lab'); lab.setAttribute('role', 'button'); lab.tabIndex = 0; lab.setAttribute('aria-label', T((i + 1) + '番のボタンを選ぶ(音は出ない)', 'Select pad ' + (i + 1) + ' (no sound)'));
     lab.addEventListener('click', () => selectPad(i));
     lab.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectPad(i); } });
     pad.addEventListener('pointerdown', (e) => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (er) {} pid = e.pointerId; held = i; boxes.forEach((b) => b.classList.remove('on')); pad.classList.add('on'); selectPad(i); press(i); });
@@ -177,7 +178,7 @@
   }
   panel.querySelectorAll('.padbox').forEach((b, j) => b.classList.toggle('sel', j === P.sel));
   // いまの形: DECAY は、押して離したあとの音の大きさ。SWEEP は、押してからの高さの動き。箱の外(上の帯)に置く
-  const scr = document.createElement('div'); scr.className = 'scr'; scr.innerHTML = '<canvas width="240" height="80"></canvas><span>白=大きさ 緑=高さ(点線で離す)</span>';
+  const scr = document.createElement('div'); scr.className = 'scr'; scr.innerHTML = '<canvas width="240" height="80"></canvas><span>' + T('白=大きさ 緑=高さ(点線で離す)', 'white = level, green = pitch (dotted line = release)') + '</span>';
   document.querySelector('header').insertBefore(scr, document.querySelector('header a'));
   scr.querySelector('canvas').style.cssText = 'width:120px;height:40px';
   function drawScr() {
