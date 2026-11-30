@@ -45,7 +45,7 @@
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
   // ブラウザから離れたら、音を止める(iPhoneでは、離れている間も鳴りつづけていた。2026-11-10)。戻ったら、さわったときに動かしなおす
   const sleep = () => { setSession('auto'); wake(); ctxs.forEach((c) => { if (c.state !== 'suspended' && c.state !== 'closed') c.suspend().catch(() => {}); }); if (silent) { try { silent.pause(); } catch (e) {} silent = null; } };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); else wake(); });   // 画面を離れるとスリープ防止は自動ではずれるので、戻ったら(音が鳴っていれば)取りなおす
   window.addEventListener('pagehide', sleep);
 })();
 
