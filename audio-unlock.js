@@ -7,13 +7,33 @@
   ['AudioContext', 'webkitAudioContext'].forEach((name) => {
     const Orig = window[name];
     if (!Orig || Orig.__wrapped) return;
-    const Wrapped = function (...args) { const c = new Orig(...args); ctxs.push(c); return c; };
+    const Wrapped = function (...args) {
+      const c = new Orig(...args); ctxs.push(c);
+      // 画面を離れている間に、ロック画面の再生ボタンなどで勝手に鳴りだしたら、また止める(2026-12-01、iPhone Safari)
+      c.addEventListener('statechange', () => { if (document.hidden && c.state !== 'suspended' && c.state !== 'closed') c.suspend().catch(() => {}); wake(); });
+      return c;
+    };
     Wrapped.prototype = Orig.prototype; Wrapped.__wrapped = true;
     try { Object.setPrototypeOf(Wrapped, Orig); } catch (e) { /* そのまま */ }
     window[name] = Wrapped;
   });
+  // 音が鳴っている間は、画面が暗くなって(スリープして)音が止まらないようにする。さわらないまま30分たったら、はなす(さわると、また取る)
+  const setSession = (t) => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
+  let wl = null, wlOff = 0;
+  const playing = () => ctxs.some((c) => c.state === 'running');
+  async function wake() {
+    try {
+      if (!('wakeLock' in navigator)) return;
+      if (playing() && !document.hidden) {
+        if (!wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); }
+        clearTimeout(wlOff); wlOff = setTimeout(() => { if (wl) wl.release().catch(() => {}); }, 30 * 60 * 1000);
+      } else if (wl) { clearTimeout(wlOff); wl.release().catch(() => {}); wl = null; }
+    } catch (e) { wl = null; }
+  }
   let silent = null;
   function unlock() {
+    setSession('playback');
+    wake();
     ctxs.forEach((c) => { if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {}); });
     // audioSession が ない ふるい iPhone むけ: むおんを ならしつづけると、マナーモードでも 音が でる
     if (!navigator.audioSession && !silent) {
@@ -24,7 +44,7 @@
   }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
   // ブラウザから離れたら、音を止める(iPhoneでは、離れている間も鳴りつづけていた。2026-11-10)。戻ったら、さわったときに動かしなおす
-  const sleep = () => { ctxs.forEach((c) => { if (c.state === 'running') c.suspend().catch(() => {}); }); if (silent) { try { silent.pause(); } catch (e) {} silent = null; } };
+  const sleep = () => { setSession('auto'); wake(); ctxs.forEach((c) => { if (c.state !== 'suspended' && c.state !== 'closed') c.suspend().catch(() => {}); }); if (silent) { try { silent.pause(); } catch (e) {} silent = null; } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); });
   window.addEventListener('pagehide', sleep);
 })();
