@@ -17,7 +17,7 @@
     try { Object.setPrototypeOf(Wrapped, Orig); } catch (e) { /* そのまま */ }
     window[name] = Wrapped;
   });
-  // 音が鳴っている間は、画面が暗くなって(スリープして)音が止まらないようにする。さわらないまま30分たったら、はなす(さわると、また取る)
+  // 音が鳴っている間は、画面が暗くなって(スリープして)音が止まらないようにする。さわらないまま2時間たったら、はなす(さわると、また取る)
   const setSession = (t) => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
   let wl = null, wlOff = 0;
   const playing = () => ctxs.some((c) => c.state === 'running');
@@ -26,7 +26,7 @@
       if (!('wakeLock' in navigator)) return;
       if (playing() && !document.hidden) {
         if (!wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); }
-        clearTimeout(wlOff); wlOff = setTimeout(() => { if (wl) wl.release().catch(() => {}); }, 30 * 60 * 1000);
+        clearTimeout(wlOff); wlOff = setTimeout(() => { if (wl) wl.release().catch(() => {}); }, 2 * 60 * 60 * 1000);
       } else if (wl) { clearTimeout(wlOff); wl.release().catch(() => {}); wl = null; }
     } catch (e) { wl = null; }
   }
