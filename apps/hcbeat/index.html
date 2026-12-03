@@ -273,6 +273,7 @@ function saveBlob(blob, filename, statusEl) {
     ['ハーフ・遅いビート', ['ハーフ(モッシュ)', 'スロー16ビート(クラッシュ8分)', '8ビート', '8ビート(フロアタム)']],
     ['フィル・タム回し', ['スネア・ロー・スネア(頭クラッシュ2発)', 'スネア連打(スネアだけ)', 'スネア連打(タム回し)', 'タム回し(スネア→ロー→フロア)']],
     ['キメ・休み', ['決め(キメ)', '3・3・2(クラッシュ+スネア+キック)', '休み']],
+    ['動画から(The pretty cool drum show)', ['Cold as life beat', 'The two step beat', 'Refuse’s funky groove', 'Motion and tension beat', 'Bonus Beat']],
   ];
   const PATTERNS = {
     // ---- 基本のビート ----
@@ -311,6 +312,20 @@ function saveBlob(blob, filename, statusEl) {
     // 3・3・2: 8分音符を 3+3+2 に区切る「たーーたーーたー」。クラッシュ・スネア・キックを同時に鳴らす(16分では 1・7・13マス目)
     '3・3・2(クラッシュ+スネア+キック)': { K: 'X.....X.....X...', S: 'X.....X.....X...', C: 'X.....X.....X...' },
     '休み': {},
+    // ---- 動画から: Tommy(Gouge Away)「The pretty cool drum show」の5つのビートの耳コピ(きんぴらさん、2026-12-03)。長さは、選ぶと下の PSET で入る ----
+    'Cold as life beat': { C: '..............x...x.............', H: 'x...x...x...x...................', O: '........................X...x...', S: '..x...x...x.............X.......', K: 'x...x...x...x.x...x...x.........' },
+    'The two step beat': { O: 'x...x...x...x...', S: '....x..x....x...', K: 'x.........x.....x.x.......x.....' },
+    'Refuse’s funky groove': { R: 'x.......x.......x...............', S: '..x.....x...............x.......', M: '....................xxxx........', K: '....x.x.....x...................' },
+    'Motion and tension beat': { O: 'x.....x.....x...x...x.......x...x.....x.....x...', S: 'X.....X.....X...X...X.......X...X.....X.....X...', K: '....x.....x...x...x...x...x...x.....x.....x...x.' },
+    'Bonus Beat': { C: 'x...............................................................', H: '....x...x...x...x...x...x...x...x...x...x...x.......x...x...x...', S: '....x.......x.......x...', K: 'x.......x.......x.......' },
+  };
+  // 選んだときに、テンポのほかに、長さ(拍)と回数も入れるパターン
+  const PSET = {
+    'Cold as life beat': { n: 8, bpm: 180, rep: 2 },
+    'The two step beat': { n: 8, bpm: 120, rep: 2 },
+    'Refuse’s funky groove': { n: 8, bpm: 160, rep: 2 },
+    'Motion and tension beat': { n: 12, bpm: 200, rep: 2 },
+    'Bonus Beat': { n: 16, bpm: 200, rep: 2 },
   };
   // パターンを選んだときに入るテンポ(目安。あとから直せる。書いていないパターンは、いまのテンポのまま)
   const PBPM = {
@@ -785,7 +800,9 @@ function saveBlob(blob, filename, statusEl) {
       }
       sel.onchange = () => {
         if (b.cust && !window.confirm('このブロックの編集内容は捨てられます')) { sel.value = b.pat; return; }
-        delete b.cust; b.pat = sel.value; if (PBPM[b.pat]) { b.bpm = PBPM[b.pat]; delete b.bpmEnd; } renderRows(); changed();
+        delete b.cust; b.pat = sel.value; if (PBPM[b.pat]) { b.bpm = PBPM[b.pat]; delete b.bpmEnd; }
+        if (PSET[b.pat]) { const q = PSET[b.pat]; b.n = q.n; b.unit = 4; b.bpm = q.bpm; b.rep = q.rep; delete b.bpmEnd; }   // 動画からのビート: 長さ・テンポ・回数も入る
+        renderRows(); changed();
       };
       const pc = cell(sel, 'パターン');
       if (b.cust) {                                   // 編集済みの表示と、その場で元に戻すボタン
